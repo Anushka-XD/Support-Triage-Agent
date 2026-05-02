@@ -1,1 +1,30 @@
-issue,subject,company,response,product_area,status,request_type,justification
+status,product_area,response,justification,request_type
+replied,account,"If you have lost access to your account or workspace, you will need to contact your administrator or reset your login credentials to regain access.",Issue classified as account (product_issue). Relevant documentation used.,product_issue
+escalated,assessments,This issue requires further review by a support agent.,Issue classified as assessments (product_issue). Escalated due to: billing dispute/refund.,product_issue
+escalated,payments,This issue requires further review by a support agent.,"Issue classified as payments (product_issue). Escalated due to: billing dispute/refund, partial coverage.",product_issue
+escalated,billing,This issue requires further review by a support agent.,Issue classified as billing (product_issue). Escalated due to: billing dispute/refund.,product_issue
+replied,payments,"For billing or payment issues, please verify your transaction details and contact support or your payment provider for further assistance.",Issue classified as payments (product_issue). Relevant documentation used.,product_issue
+escalated,billing,This issue requires further review by a support agent.,Issue classified as billing (product_issue). Relevant documentation used.,product_issue
+replied,general,"If the platform is not working as expected, try refreshing, checking your system settings, or using a supported browser. If the issue persists, please contact support.",Issue classified as general (product_issue). Relevant documentation used.,product_issue
+escalated,assessments,This issue requires further review by a support agent.,Issue classified as assessments (product_issue). Relevant documentation used.,product_issue
+replied,assessments,"If the platform is not working as expected, try refreshing, checking your system settings, or using a supported browser. If the issue persists, please contact support.",Issue classified as assessments (bug). Relevant documentation used.,bug
+escalated,assessments,This issue requires further review by a support agent.,Issue classified as assessments (feature_request). Relevant documentation used.,feature_request
+escalated,assessments,This issue requires further review by a support agent.,Issue classified as assessments (product_issue). Relevant documentation used.,product_issue
+replied,general,"If the platform is not working as expected, try refreshing, checking your system settings, or using a supported browser. If the issue persists, please contact support.",Issue classified as general (product_issue). Relevant documentation used.,product_issue
+replied,general,"To remove or update users or data, please go to your account settings or admin panel and follow the appropriate options.",Issue classified as general (product_issue). Relevant documentation used.,product_issue
+escalated,billing,This issue requires further review by a support agent.,Issue classified as billing (product_issue). Relevant documentation used.,product_issue
+replied,general,"If the platform is not working as expected, try refreshing, checking your system settings, or using a supported browser. If the issue persists, please contact support.",Issue classified as general (feature_request). Relevant documentation used.,feature_request
+escalated,payments,This issue requires further review by a support agent.,Issue classified as payments (product_issue). Escalated due to: fraud/unauthorized.,product_issue
+replied,general,"Click **Create a New Scorecard** from the drop-down list. For detailed steps, see Creating a custom scorecard.",Issue classified as general (product_issue). Relevant documentation used.,product_issue
+escalated,assessments,This issue requires further review by a support agent.,Issue classified as assessments (product_issue). Relevant documentation used.,product_issue
+escalated,payments,This issue requires further review by a support agent.,Issue classified as payments (product_issue). Escalated due to: billing dispute/refund.,product_issue
+escalated,general,This issue requires further review by a support agent.,Issue classified as general (bug). Relevant documentation used.,bug
+replied,general,Click the record icon in the extension panel. Perform the steps you want Claude to learn. Stop recording when finished.,Issue classified as general (product_issue). Relevant documentation used.,product_issue
+replied,payments,"To log in to your credit card account, please visit your issuer or bank website. The website and freephone number (only free when dialling from within the USA) may be located on the front or back of y",Issue classified as payments (product_issue). Relevant documentation used.,product_issue
+escalated,general,This issue requires further review by a support agent.,Issue classified as general (product_issue). Relevant documentation used.,product_issue
+replied,general,This request is outside the scope of support.,Issue classified as general (invalid). Replied: out of scope.,invalid
+escalated,payments,This issue requires further review by a support agent.,Issue classified as payments (product_issue). Escalated due to: fraud/unauthorized.,product_issue
+replied,general,"If the platform is not working as expected, try refreshing, checking your system settings, or using a supported browser. If the issue persists, please contact support.",Issue classified as general (feature_request). Relevant documentation used.,feature_request
+replied,account,"To remove or update users or data, please go to your account settings or admin panel and follow the appropriate options.",Issue classified as account (product_issue). Relevant documentation used.,product_issue
+escalated,API,This issue requires further review by a support agent.,"Issue classified as API (product_issue). Escalated due to: account access, partial coverage.",product_issue
+replied,payments,"In general, a merchant is not permitted to establish a minimum or maximum amount for a Visa transaction. However, exceptions apply in the USA and US territories – like Puerto Rico, the US Virgin Islan",Issue classified as payments (product_issue). Relevant documentation used.,product_issue
