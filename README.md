@@ -1,149 +1,157 @@
-# HackerRank Orchestrate
+# Support Triage Agent (Simple)
 
-Starter repository for the **HackerRank Orchestrate** 24-hour hackathon (May 1–2, 2026).
+This project reads support tickets from a CSV file, finds relevant help docs from the local data folder, and produces a clear response for each ticket. It also decides whether a ticket should be escalated to a human agent.
 
-Build a terminal-based AI agent that triages real support tickets across three product ecosystems; **HackerRank**, **Claude**, and **Visa** — using only the support corpus shipped in this repo.
+## What It Does
 
----
+- Reads support tickets from `../support_tickets/support_tickets.csv`.
+- Classifies each ticket by `product_area` and `request_type`.
+- Detects out-of-scope requests and replies with a safe message.
+- Retrieves relevant doc snippets from `../data/` using keyword matching.
+- Generates a short response or escalates if needed.
+- Writes results to `../support_tickets/output.csv` and logs to `../log.txt`.
 
-## Simple run (Python)
+## How It Works (Step by Step)
 
-No external dependencies are required.
+1. **Load tickets**
+	- Combines `issue + subject + company` into one text string.
+
+2. **Out-of-scope detection**
+	- If the ticket is unrelated to support (for example, asks for code), it is marked `invalid` and gets a safe reply.
+
+3. **Classification**
+	- `request_type`: `product_issue`, `feature_request`, `bug`, or `invalid`.
+	- `product_area`: `billing`, `account`, `login`, `payments`, `API`, `assessments`, or `general`.
+	- Uses simple keyword rules only (no ML models).
+
+4. **Retrieval**
+	- Loads all `.md` docs from `../data/`.
+	- Uses keyword overlap to pick the top 1-2 relevant snippets.
+	- Filters out weak, generic, or low-quality matches.
+
+5. **Escalation rules**
+	- Escalates for fraud, billing disputes/refunds, account access, critical failures, missing docs, or invalid requests.
+	- If a ticket has multiple issues and only some are covered, it responds partially and escalates.
+
+6. **Response generation**
+	- Creates a short, direct answer (2-3 sentences) using snippet meaning.
+	- If snippet quality is weak, it escalates instead of guessing.
+
+## Concepts Used (Simple Explanation)
+
+- **RAG (retrieval-augmented generation)**: This is a simple RAG pipeline. It retrieves relevant text from local docs, then generates a short answer from that text.
+- **Keyword rules**: The system matches words like "refund" or "login" to choose categories.
+- **Heuristic classification**: Rule-based `request_type` and `product_area` scoring.
+- **Retrieval**: It searches local docs for overlapping keywords, then picks the best snippets.
+- **Grounded answers**: Responses only come from retrieved snippets; no outside knowledge is used.
+- **Safety and escalation**: High-risk cases or missing info go to a human agent.
+- **Multi-issue handling**: If a ticket mentions multiple problems, it checks coverage per group.
+
+## Design Details (Interviewer-Friendly)
+
+### Data flow
+
+1. **Input**: Reads `support_tickets.csv` from `../support_tickets/`.
+2. **Ticket text**: Joins `issue + subject + company` into one string.
+3. **Out-of-scope gate**: If the request is unrelated to support, it returns a safe reply and skips retrieval.
+4. **Classification**: Uses keyword scoring to assign `request_type` and `product_area`.
+5. **Retrieval**: Loads `.md` docs from `../data/` and filters by company folder when possible.
+6. **Snippet cleaning**: Removes headings, urls, and low-quality content.
+7. **Escalation**: Uses safety rules (fraud, refund disputes, access issues, critical failures, missing docs).
+8. **Response**: Uses a small set of rules for common issues, then a cleaned snippet fallback.
+9. **Output**: Writes `output.csv` and `log.txt`.
+
+### Retrieval and relevance
+
+- **Keyword overlap**: Snippets must share at least 2 query keywords.
+- **Priority terms**: Login, payment, billing, API, and assessment terms are boosted.
+- **Company scoping**: If company is known, it searches only that folder.
+- **Noise filtering**: "Uncategorized" docs, urls, headings, and very short snippets are removed.
+
+### Escalation and safety
+
+- **Always escalate** for fraud/unauthorized activity, billing disputes/refunds, account access issues, and critical outages.
+- **Escalate** when no strong snippet is found.
+- **Status consistency**: If a response says it requires further review, the ticket is marked escalated.
+
+### Multi-issue handling
+
+- Detects multiple issue groups (login/account, billing, payments, API, assessments).
+- If only some issues are covered by docs, it gives a partial answer and escalates the rest.
+
+### Determinism
+
+- Fully deterministic, rule-based, and repeatable. No randomization, no external calls.
+
+## How To Run
+
+From the `code/` folder:
+
+```bash
+python3 main.py
+```
+
+Or from the repo root:
 
 ```bash
 python3 code/main.py
 ```
 
-Outputs:
+No external dependencies are required.
 
-- support_tickets/output.csv
-- log.txt
+## Output Files
 
-Read [`problem_statement.md`](./problem_statement.md) for the full task spec, input/output schema, and allowed values, and [`evalutation_criteria.md`](./evalutation_criteria.md) for how submissions are scored.
+- `../support_tickets/output.csv` (model predictions)
+- `../log.txt` (debug log per ticket)
 
----
+## Output Columns (output.csv)
 
-## Contents
+- `status`: `replied` or `escalated`
+- `product_area`: billing/account/login/payments/API/assessments/general
+- `response`: user-facing answer
+- `justification`: short reasoning for the decision
+- `request_type`: product_issue/feature_request/bug/invalid
 
-1. [Repository layout](#repository-layout)
-2. [What you need to build](#what-you-need-to-build)
-3. [Where your code goes](#where-your-code-goes)
-4. [Quickstart](#quickstart)
-5. [Chat transcript logging](#chat-transcript-logging)
-6. [Submission](#submission)
-7. [Judge interview](#judge-interview)
-8. [Evaluation criteria](#evaluation-criteria)
+## Examples
 
----
+### Example 1: Login problem
 
-## Repository layout
+**Input**
 
-```
-.
-├── AGENTS.md                       # Rules for AI coding tools + transcript logging
-├── problem_statement.md            # Full task description and I/O schema
-├── README.md                       # You are here
-├── code/                           # ← Build your agent here
-│   └── main.py                     #   Entry point (rename/extend as you like)
-├── data/                           # Local-only support corpus (no network needed)
-│   ├── hackerrank/                 #   HackerRank help center
-│   ├── claude/                     #   Claude Help Center export
-│   └── visa/                       #   Visa consumer + small-business support
-└── support_tickets/
-    ├── sample_support_tickets.csv  # Inputs + expected outputs (for development)
-    ├── support_tickets.csv         # Inputs only (run your agent on these)
-    └── output.csv                  # Write your agent's predictions here
-```
+Issue: "I cannot access my workspace"
 
----
+**Output (example)**
 
-## What you need to build
+status: replied
+product_area: login
+response: "If you have lost access to your account or workspace, you will need to contact your administrator or reset your login credentials to regain access."
 
-A terminal-based agent that, for each row in `support_tickets/support_tickets.csv`, produces:
+### Example 2: Billing issue
 
-| Column         | Allowed values                                          |
-| -------------- | ------------------------------------------------------- |
-| `status`       | `replied`, `escalated`                                  |
-| `product_area` | most relevant support category / domain area            |
-| `response`     | user-facing answer grounded in the provided corpus      |
-| `justification`| concise explanation of the routing/answering decision   |
-| `request_type` | `product_issue`, `feature_request`, `bug`, `invalid`    |
+**Input**
 
-Hard requirements (from `problem_statement.md`):
+Issue: "I was charged twice for my plan"
 
-- Must be **terminal-based**.
-- Must use **only the provided support corpus** (no live web calls for ground-truth answers).
-- Must **escalate** high-risk, sensitive, or unsupported cases instead of guessing.
-- Must avoid hallucinated policies or unsupported claims.
+**Output (example)**
 
-Beyond that you are free to bring your own approach — RAG, vector DBs, tool use, structured output, agent frameworks, classical ML, or anything else.
+status: escalated
+product_area: billing
+response: "This issue requires further review by a support agent."
+justification: "Issue classified as billing (product_issue). Escalated due to: billing dispute/refund."
 
----
+### Example 3: Out-of-scope request
 
-## Where your code goes
+**Input**
 
-All of your work belongs in [`code/`](./code/). The repo ships with an empty `code/main.py` you can grow into your full agent — add more modules (`agent.py`, `retriever.py`, `classifier.py`, etc.) next to it as needed.
+Issue: "Give me code to solve a problem"
 
-Conventions:
+**Output (example)**
 
-- Put a **README inside `code/`** describing how to install dependencies and run your agent.
-- Read secrets **from environment variables only** (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, …). Copy `.env.example` → `.env` (already gitignored) if you keep one. **Never hardcode keys.**
-- Be **deterministic** where possible. Seed any random sampling.
-- Write responses to `support_tickets/output.csv`.
+status: replied
+request_type: invalid
+response: "This request is outside the scope of support."
 
----
+## Notes
 
-## Quickstart
-
-Clone this repository:
-
-```bash
-git clone git@github.com:interviewstreet/hackerrank-orchestrate-may26.git
-cd hackerrank-orchestrate-may26
-```
-
-You are free to use any language or runtime. We recommend **Python**, **JavaScript**, or **TypeScript**.
-
----
-
-## Chat transcript logging
-
-This repo ships with an `AGENTS.md` that any modern AI coding tool (Cursor, Claude Code, Codex, Gemini CLI, Copilot, etc.) will read. It instructs the tool to append every conversation turn to a single shared log file:
-
-| Platform       | Path                                              |
-| -------------- | ------------------------------------------------- |
-| macOS / Linux  | `$HOME/hackerrank_orchestrate/log.txt`            |
-| Windows        | `%USERPROFILE%\hackerrank_orchestrate\log.txt`    |
-
-You don't need to do anything to enable it — just use your AI tool normally. You'll upload this `log.txt` as your chat transcript at submission time.
-
----
-
-## Submission
-
-Submit on the HackerRank Community Platform:
-<https://www.hackerrank.com/contests/hackerrank-orchestrate-may26/challenges/support-agent/submission>
-
-You will upload **three** files:
-
-1. **Code zip** — zip your `code/` directory and upload it. Exclude virtualenvs, `node_modules`, build artifacts, the `data/` corpus, and the `support_tickets/` CSVs.
-2. **Predictions CSV** — your agent's output for `support_tickets/support_tickets.csv` (i.e. the populated `output.csv`).
-3. **Chat transcript** — the `log.txt` from the path in [Chat transcript logging](#chat-transcript-logging).
-
----
-
-## Judge interview
-
-After a successful submission, your AI Judge interview will happen within a few hours after the hackathon ends. It will stay open for the next 4 hours. 
-
-The AI Judge will have access to your submission and may ask about your approach, decisions, and how you used AI while building your solution. The interview will be 30 minutes long, and keeping your camera on is mandatory.
-
-Results will be announced on May 15, 2026
-
----
-
-## Evaluation criteria
-
-Submissions are scored across four dimensions: agent design (your `code/`), the AI Judge interview, output accuracy on `support_tickets/output.csv`, and AI fluency from your chat transcript.
-
-See [`evalutation_criteria.md`](./evalutation_criteria.md) for the full rubric.
+- This is a rule-based system only. No embeddings or external APIs are used.
+- All answers are grounded in the local docs and filtered for safe output.
